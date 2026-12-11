@@ -1,7 +1,7 @@
 import os
 
 from ai_git.cli import parse_args
-from ai_git.git_utils import get_git_diff, get_git_status, limit_diff
+from ai_git.git_utils import get_git_diff, get_git_status, limit_diff, get_pr_status, get_pr_diff
 from ai_git.api_client import call_ai
 from ai_git.prompts import build_commit_prompt, build_pr_prompt
 from ai_git.sanitizer import mask_sensitive_info
@@ -29,8 +29,12 @@ def run():
         return 1
 
     try:
-        status = get_git_status()
-        diff = get_git_diff()
+        if args.command == "commit":
+            status = get_git_status()
+            diff = get_git_diff()
+        else:
+            status = get_pr_status()
+            diff = get_pr_diff()
 
     except RuntimeError as e:
         print(f"[ERROR] {e}")
